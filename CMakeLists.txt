@@ -40,10 +40,12 @@ pkg_check_modules(PICOFUSE_SYS REQUIRED IMPORTED_TARGET picofuse-sys)
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/wamr.cmake)
 target_link_libraries(picofuse-wasm-runtime PUBLIC PkgConfig::PICOFUSE_SYS)
 
-install(TARGETS picofuse-wasm DESTINATION bin/${PICOFUSE_TARGET})
 install(FILES
     ${CMAKE_CURRENT_LIST_DIR}/third_party/wasm-micro-runtime/LICENSE
     DESTINATION share/licenses/wasm-micro-runtime)
+
+# Runner
+add_subdirectory(src/runner)
 
 # Tests
 include(CTest)
