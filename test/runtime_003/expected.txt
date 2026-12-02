@@ -1,0 +1,6 @@
+before
+picofuse-lua: runtime_003/app.lua:3: divided by zero
+stack traceback:
+	[C]: in global 'error'
+	runtime_003/app.lua:3: in local 'divide'
+	runtime_003/app.lua:8: in main chunk

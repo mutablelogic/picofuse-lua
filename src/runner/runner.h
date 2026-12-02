@@ -1,8 +1,10 @@
 #pragma once
-#include "wasm_export.h"
+#include <lua.h>
 
-// The functions a module imports from "picofuse", which the runner registers
+// What a script can use from picofuse, which the runner opens
 
-// sys_puts(str): writes a string, which WAMR has checked is in the module's
-// memory, without a newline
-void runner_sys_puts(wasm_exec_env_t env, const char *str);
+// The "sys" table: sys.puts(str), which writes a string without a newline
+int runner_open_sys(lua_State *L);
+
+// print(...), as Lua's, but written with sys_puts()
+int runner_print(lua_State *L);

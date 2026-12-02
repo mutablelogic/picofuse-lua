@@ -1,10 +1,10 @@
-# Runs RUNNER on MODULE, and fails unless it exits with 0 and prints exactly
+# Runs RUNNER on SCRIPT and its ARGS (a list), in DIR, and fails unless it exits with STATUS and prints exactly
 # what's in EXPECTED
-execute_process(COMMAND ${RUNNER} ${MODULE}
+execute_process(COMMAND ${RUNNER} ${SCRIPT} ${ARGS} WORKING_DIRECTORY ${DIR}
     OUTPUT_VARIABLE _output ERROR_VARIABLE _output RESULT_VARIABLE _status)
 file(READ ${EXPECTED} _expected)
-if(NOT _status EQUAL 0)
-    message(FATAL_ERROR "exited with ${_status}:\n${_output}")
+if(NOT _status EQUAL STATUS)
+    message(FATAL_ERROR "exited with ${_status}, not ${STATUS}:\n${_output}")
 endif()
 if(NOT _output STREQUAL _expected)
     message(FATAL_ERROR "printed:\n${_output}\nnot:\n${_expected}")

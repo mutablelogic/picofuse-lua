@@ -1,10 +1,9 @@
-
 # The runner
 picofuse_executable(
-    NAME picofuse-wasm
+    NAME picofuse-lua
     LIBRARIES picofuse-sys
-    SOURCES main.c natives.c
+    SOURCES main.c sys.c
 )
-target_link_libraries(picofuse-wasm PRIVATE picofuse-wasm-runtime)
-target_compile_options(picofuse-wasm PRIVATE -Wall -Wextra)
-install(TARGETS picofuse-wasm DESTINATION bin/${PICOFUSE_TARGET})
+target_link_libraries(picofuse-lua PRIVATE picofuse-lua-runtime)
+target_compile_options(picofuse-lua PRIVATE -Wall -Wextra)
+install(TARGETS picofuse-lua DESTINATION bin/${PICOFUSE_TARGET})

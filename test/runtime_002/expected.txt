@@ -1,2 +1,5 @@
-hello, world
-from Zig
+THE QUICK BROWN FOX	4
+3.142	true	3
+Hi	5
+1	4	9
+nil	nil	nil	nil

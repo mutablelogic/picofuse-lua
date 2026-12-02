@@ -1,2 +1,2 @@
 hello, world
-from C
+2 arguments: one, two words
