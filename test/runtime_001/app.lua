@@ -1,4 +1,4 @@
--- Called once the script's run
-function app_started()
-  sys.puts("hello, world\n")
-end
+-- The chunk is the program, given the arguments after the script's path
+local args = {...}
+sys.puts("hello, world\n")
+sys.puts(#args .. " arguments: " .. table.concat(args, ", ") .. "\n")

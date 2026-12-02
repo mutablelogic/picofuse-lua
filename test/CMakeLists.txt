@@ -6,9 +6,9 @@ endif()
 
 # A test of NAME/app.lua, run from here so errors name it as that: the runner's
 # output, which must be NAME/expected.txt,
-# and its exit status, 0 unless another's given
+# and its exit status, 0 unless another's given, with any ARGS after its path
 function(lua_test NAME)
-    cmake_parse_arguments(ARG "" "STATUS" "" ${ARGN})
+    cmake_parse_arguments(ARG "" "STATUS" "ARGS" ${ARGN})
     if(NOT DEFINED ARG_STATUS)
         set(ARG_STATUS 0)
     endif()
@@ -19,11 +19,12 @@ function(lua_test NAME)
             -D SCRIPT=${NAME}/app.lua
             -D EXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/${NAME}/expected.txt
             -D STATUS=${ARG_STATUS}
+            "-D ARGS=${ARG_ARGS}"
             -P ${CMAKE_CURRENT_SOURCE_DIR}/compare.cmake)
 endfunction()
 
-# sys.puts(), from app_started()
-lua_test(runtime_001)
+# sys.puts(), and the arguments after the script's path as "..."
+lua_test(runtime_001 ARGS one "two words")
 
 # The standard libraries it gets, and print(), and the ones it doesn't
 lua_test(runtime_002)

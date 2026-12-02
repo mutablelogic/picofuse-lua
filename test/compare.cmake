@@ -1,6 +1,6 @@
-# Runs RUNNER on SCRIPT, in DIR, and fails unless it exits with STATUS and prints exactly
+# Runs RUNNER on SCRIPT and its ARGS (a list), in DIR, and fails unless it exits with STATUS and prints exactly
 # what's in EXPECTED
-execute_process(COMMAND ${RUNNER} ${SCRIPT} WORKING_DIRECTORY ${DIR}
+execute_process(COMMAND ${RUNNER} ${SCRIPT} ${ARGS} WORKING_DIRECTORY ${DIR}
     OUTPUT_VARIABLE _output ERROR_VARIABLE _output RESULT_VARIABLE _status)
 file(READ ${EXPECTED} _expected)
 if(NOT _status EQUAL STATUS)

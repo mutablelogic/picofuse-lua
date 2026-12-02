@@ -3,10 +3,10 @@
 #include <lualib.h>
 #include <picofuse/sys.h>
 
-// Runs a Lua script: it's loaded and run, with what it can use from picofuse,
-// and then its app_started() is called, if it defines one.
+// Runs a Lua script: its chunk is the program, run with what it can use from
+// picofuse, and given the arguments after the script's path as "...".
 //
-//   picofuse-lua script.lua
+//   picofuse-lua script.lua [args...]
 
 // The standard libraries a script gets: not io, os, package or debug, as
 // picofuse is the system
@@ -40,14 +40,15 @@ static int _traceback(lua_State *L) {
   return 1;
 }
 
-// Calls what's on the top of the stack with no arguments: true when it returns,
-// or else its error's written
-static bool _call(lua_State *L, const char *what) {
+// Calls the function under its nargs arguments on the stack: true when it
+// returns, or else its error's written
+static bool _call(lua_State *L, int nargs) {
+  int base = lua_gettop(L) - nargs;
   lua_pushcfunction(L, _traceback);
-  lua_insert(L, -2);
-  bool ok = lua_pcall(L, 0, 0, -2) == LUA_OK;
+  lua_insert(L, base);
+  bool ok = lua_pcall(L, nargs, 0, base) == LUA_OK;
   if (!ok) {
-    sys_printf("picofuse-lua: %s: %s\n", what, lua_tostring(L, -1));
+    sys_printf("picofuse-lua: %s\n", lua_tostring(L, -1));
     lua_pop(L, 1);
   }
   lua_pop(L, 1);
@@ -68,20 +69,20 @@ static lua_State *_state(void) {
   return L;
 }
 
-// Runs a script, and its app_started(): 0 when they both return
-static int _run(lua_State *L, const char *path) {
+// Runs a script's chunk with its arguments: 0 when it returns
+static int _run(lua_State *L, const char *path, int argc, char **argv) {
   if (luaL_loadfile(L, path) != LUA_OK) {
     sys_printf("picofuse-lua: %s\n", lua_tostring(L, -1));
     return 1;
   }
-  if (!_call(L, path)) {
+  if (!lua_checkstack(L, argc)) {
+    sys_printf("picofuse-lua: too many arguments\n");
     return 1;
   }
-  if (lua_getglobal(L, "app_started") == LUA_TNIL) {
-    lua_pop(L, 1);
-    return 0;
+  for (int i = 0; i < argc; i++) {
+    lua_pushstring(L, argv[i]);
   }
-  return _call(L, "app_started()") ? 0 : 1;
+  return _call(L, argc) ? 0 : 1;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -89,8 +90,8 @@ static int _run(lua_State *L, const char *path) {
 
 int main(int argc, char **argv) {
   sys_init(argc, argv, 0, sys_stdio_none);
-  if (argc != 2) {
-    sys_printf("usage: picofuse-lua script.lua\n");
+  if (argc < 2) {
+    sys_printf("usage: picofuse-lua script.lua [args...]\n");
     sys_exit();
     return 2;
   }
@@ -100,7 +101,7 @@ int main(int argc, char **argv) {
   if (L == NULL) {
     sys_printf("picofuse-lua: can't make a Lua state\n");
   } else {
-    status = _run(L, argv[1]);
+    status = _run(L, argv[1], argc - 2, argv + 2);
     lua_close(L);
   }
 
