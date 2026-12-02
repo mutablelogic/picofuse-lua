@@ -17,7 +17,7 @@ if(PICO_BOARD)
     endif()
 endif()
 
-project(picofuse-wasm C)
+project(picofuse-lua C)
 
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -36,13 +36,11 @@ endif()
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PICOFUSE_SYS REQUIRED IMPORTED_TARGET picofuse-sys)
 
-# The WebAssembly runtime: builds the picofuse-wasm-runtime library
-include(${CMAKE_CURRENT_LIST_DIR}/cmake/wamr.cmake)
-target_link_libraries(picofuse-wasm-runtime PUBLIC PkgConfig::PICOFUSE_SYS)
+# Lua: builds the picofuse-lua-runtime library
+include(${CMAKE_CURRENT_LIST_DIR}/cmake/lua.cmake)
 
-install(FILES
-    ${CMAKE_CURRENT_LIST_DIR}/third_party/wasm-micro-runtime/LICENSE
-    DESTINATION share/licenses/wasm-micro-runtime)
+# Lua's licence is at the end of its lua.h, which NOTICE.md reproduces
+install(FILES ${CMAKE_CURRENT_LIST_DIR}/NOTICE.md DESTINATION share/licenses/picofuse-lua)
 
 # Runner
 add_subdirectory(src/runner)

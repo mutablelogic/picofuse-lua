@@ -1,0 +1,6 @@
+before
+picofuse-lua: app_started(): runtime_003/app.lua:3: divided by zero
+stack traceback:
+	[C]: in global 'error'
+	runtime_003/app.lua:3: in upvalue 'divide'
+	runtime_003/app.lua:9: in function 'app_started'
